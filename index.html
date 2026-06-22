@@ -223,7 +223,8 @@
       <button data-tab="home" class="active"><span class="n">01</span>主页</button>
       <button data-tab="resume"><span class="n">02</span>履历</button>
       <button data-tab="works"><span class="n">03</span>作品集</button>
-      <button data-tab="bench"><span class="n">04</span>工作台</button>
+      <!-- 工作台暂未完成,先隐藏;做好后取消注释并在 TABS 数组里加回 'bench' 即可 -->
+      <!-- <button data-tab="bench"><span class="n">04</span>工作台</button> -->
     </div>
   </nav>
 
@@ -454,7 +455,7 @@
   var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms);});};
 
   /* ---------- tab router ---------- */
-  var TABS=['home','resume','works','bench'];
+  var TABS=['home','resume','works']; // 'bench'(工作台)暂时隐藏,做好后加回
   var nav=document.getElementById('nav');
   var tabsEl=document.getElementById('tabs');
   var canvasInited=false;
