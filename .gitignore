@@ -1,0 +1,8 @@
+# 默认忽略所有
+/*
+# 仅发布站点文件
+!index.html
+!cases/
+!.gitignore
+cases/*
+!cases/*.html

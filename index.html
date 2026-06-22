@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="董昱 · 开发出身的 AI 产品经理。金融智能体、Agent 工作流、AI+量化,服务腾讯、招商证券国际等。" />
+<title>董昱 · AI 产品经理</title>
+<style>
+  /* ===================== design.md — Lovable warm-editorial ===================== */
+  :root{
+    --cream:#f7f4ed; --surface:#fcfbf8; --ink:#1c1c1c; --ink82:rgba(28,28,28,.82);
+    --muted:#5f5f5d; --line:#eceae4; --line2:rgba(28,28,28,.4); --tint:rgba(28,28,28,.04);
+    --term-bg:#1c1c1c; --term-fg:#fcfbf8; --term-dim:rgba(252,251,248,.55); --term-faint:rgba(252,251,248,.32);
+  }
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;overflow-x:hidden;}
+  body{
+    font-family:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;
+    background:var(--cream); color:var(--ink); -webkit-font-smoothing:antialiased; overflow:hidden;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(60% 50% at 18% 10%,rgba(244,180,120,.10),transparent 70%),
+      radial-gradient(55% 45% at 86% 20%,rgba(120,150,210,.08),transparent 70%),
+      radial-gradient(70% 60% at 60% 102%,rgba(220,140,150,.06),transparent 70%);
+  }
+  ::selection{background:rgba(28,28,28,.12);}
+
+  /* ===================== nav ===================== */
+  .nav{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;align-items:center;justify-content:space-between;
+    padding:18px 32px;opacity:0;transform:translateY(-6px);transition:opacity .6s ease,transform .6s ease;}
+  .nav.show{opacity:1;transform:none;}
+  .brand{font-size:16px;font-weight:600;letter-spacing:-.2px;line-height:1.1;}
+  .brand small{display:block;font-size:11px;font-weight:400;color:var(--muted);margin-top:2px;}
+  .tabs{display:flex;gap:2px;background:rgba(252,251,248,.6);border:1px solid var(--line);border-radius:9px;padding:4px;backdrop-filter:blur(8px);}
+  .tabs button{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:none;padding:7px 14px;border-radius:6px;cursor:pointer;transition:background .2s;}
+  .tabs button:hover{background:var(--tint);}
+  .tabs button.active{background:var(--ink);color:var(--surface);}
+  .tabs button .n{color:var(--muted);font-size:11px;margin-right:6px;}
+  .tabs button.active .n{color:rgba(252,251,248,.5);}
+
+  /* ===================== tab pages ===================== */
+  .page{display:none;position:relative;z-index:1;}
+  .page.active{display:block;}
+  .scroller{height:100vh;height:100dvh;overflow-y:auto;}
+  .wrap{max-width:1080px;margin:0 auto;padding:128px 32px 120px;}
+  .kicker{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:12px;}
+  h2.sec{font-size:48px;font-weight:600;letter-spacing:-1.2px;line-height:1.04;margin-bottom:16px;}
+  h3.sub{font-size:36px;font-weight:600;letter-spacing:-.9px;line-height:1.1;}
+  .lede{font-size:18px;line-height:1.45;color:var(--muted);max-width:680px;}
+
+  /* ===================== HOME — terminal hero ===================== */
+  .stage{height:100vh;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;}
+  .mb{display:flex;flex-direction:column;align-items:center;will-change:transform;}
+  .mb.zoom{transition:transform 1.2s cubic-bezier(.4,0,.2,1);}
+  .mb-bezel{position:relative;width:720px;max-width:92vw;background:#101012;border-radius:16px 16px 0 0;padding:12px;padding-top:0;cursor:pointer;}
+  .mb-notch{width:120px;height:16px;background:#101012;border-radius:0 0 9px 9px;margin:0 auto;}
+  .mb-screen{width:100%;aspect-ratio:16/10.2;background:var(--term-bg);border-radius:5px;overflow:hidden;position:relative;
+    box-shadow:0 0 0 1px rgba(0,0,0,.6),0 30px 60px -20px rgba(28,28,28,.35);}
+  .mb-hinge{width:760px;max-width:96vw;height:11px;background:linear-gradient(180deg,#cfcdc7,#a9a7a1);border-radius:0 0 3px 3px;}
+  .mb-base{width:812px;max-width:98vw;height:13px;background:linear-gradient(180deg,#e7e5df,#c2c0ba 45%,#d6d4ce 60%,#aeaca6);border-radius:0 0 11px 11px;}
+  .mb-base::after{content:"";display:block;width:84px;height:7px;margin:0 auto;background:linear-gradient(180deg,#a9a7a1,#cfcdc7);border-radius:0 0 7px 7px;}
+  .mb-shadow{width:680px;max-width:88vw;height:38px;margin-top:6px;background:radial-gradient(ellipse at center,rgba(28,28,28,.18),transparent 70%);}
+  .term{height:100%;padding:14px 20px 18px;font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;font-size:13.5px;line-height:1.85;color:var(--term-fg);}
+  .term-bar{display:flex;align-items:center;gap:8px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid rgba(255,255,255,.08);}
+  .dot{width:11px;height:11px;border-radius:50%;}.dot.r{background:#ff5f57;}.dot.y{background:#febc2e;}.dot.g{background:#28c840;}
+  .term-title{margin:0 auto;font-size:11px;color:var(--term-faint);letter-spacing:.3px;}
+  .ln{white-space:pre-wrap;}
+  .prompt{color:var(--term-dim);}.out{color:rgba(252,251,248,.78);animation:lnIn .45s ease both;}.comment{color:var(--term-faint);}.key{font-weight:600;}
+  @keyframes lnIn{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:none;}}
+  .ship{display:grid;grid-template-columns:1fr auto;gap:2px 18px;align-items:baseline;}
+  .ship .proj{color:rgba(252,251,248,.88);}.ship .proj b{font-weight:400;color:var(--term-dim);margin-left:8px;}
+  .ship .stat{white-space:nowrap;}.ship .stat .chk{color:rgba(252,251,248,.55);margin-right:6px;}
+  .cursor{display:inline-block;width:8px;height:16px;background:var(--term-fg);vertical-align:-3px;margin-left:3px;animation:blink 1.05s step-end infinite;}
+  @keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+  .cta{display:flex;flex-direction:column;align-items:center;gap:13px;opacity:0;transition:opacity .5s ease;}
+  .cta.show{opacity:1;}
+  .btn{font:inherit;font-size:15px;color:var(--surface);background:var(--ink);border:none;border-radius:6px;padding:9px 18px;cursor:pointer;
+    box-shadow:rgba(255,255,255,.2) 0 .5px 0 0 inset,rgba(0,0,0,.2) 0 0 0 .5px inset,rgba(0,0,0,.05) 0 1px 2px 0;transition:opacity .2s;}
+  .btn:active{opacity:.8;}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line2);box-shadow:none;}
+  .hint{font-size:13px;color:var(--muted);}
+  kbd{font-family:inherit;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:1px 7px;font-size:12px;}
+  .overlay{position:fixed;inset:0;background:var(--cream);z-index:100;opacity:0;pointer-events:none;transition:opacity .45s ease;}
+  .overlay.on{opacity:1;}
+
+  /* ===================== RESUME — canvas ===================== */
+  .canvas-viewport{position:relative;height:100vh;height:100dvh;overflow:hidden;cursor:grab;
+    background-image:radial-gradient(rgba(28,28,28,.07) 1px,transparent 1px);background-size:26px 26px;}
+  .canvas-viewport.grabbing{cursor:grabbing;}
+  .canvas-surface{position:absolute;top:0;left:0;width:1700px;height:900px;transform-origin:0 0;will-change:transform;}
+  .ccard{position:absolute;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px 22px;cursor:grab;
+    box-shadow:0 1px 2px rgba(28,28,28,.03);}
+  .ccard:active{cursor:grabbing;}
+  .ccard .ct-kick{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+  .ccard h4{font-size:18px;font-weight:600;letter-spacing:-.3px;margin-bottom:3px;}
+  .ccard .meta{font-size:12.5px;color:var(--muted);margin-bottom:10px;}
+  .ccard ul{list-style:none;display:flex;flex-direction:column;gap:6px;}
+  .ccard li{font-size:13.5px;color:var(--ink82);line-height:1.5;padding-left:14px;position:relative;}
+  .ccard li::before{content:"–";position:absolute;left:0;color:var(--muted);}
+  .ccard.hero-card h4{font-size:24px;}
+  .ccard.hero-card .big{font-size:13.5px;color:var(--ink82);line-height:1.6;margin-top:4px;}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;}
+  .chip{font-size:12px;color:var(--ink82);background:var(--cream);border:1px solid var(--line);border-radius:999px;padding:3px 10px;}
+  .canvas-tools{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:6px;
+    background:rgba(252,251,248,.85);border:1px solid var(--line);border-radius:999px;padding:5px;backdrop-filter:blur(10px);}
+  .canvas-tools button{font:inherit;width:34px;height:34px;border:none;background:transparent;border-radius:999px;cursor:pointer;color:var(--ink);font-size:16px;}
+  .canvas-tools button:hover{background:var(--tint);}
+  .canvas-tools .lbl{font-size:12px;color:var(--muted);padding:0 10px;white-space:nowrap;}
+  .ccard.focus{box-shadow:0 0 0 2px var(--ink),0 8px 24px rgba(28,28,28,.12);}
+  /* left nav (Layers) */
+  .canvas-nav{position:fixed;left:24px;top:84px;z-index:45;width:190px;background:rgba(252,251,248,.82);
+    border:1px solid var(--line);border-radius:12px;padding:10px;backdrop-filter:blur(10px);}
+  .cn-head{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);padding:4px 8px 8px;}
+  .cn-sub{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);opacity:.7;padding:10px 8px 4px;}
+  .cn-item{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:7px;cursor:pointer;font-size:13.5px;color:var(--ink82);transition:background .15s;}
+  .cn-item:hover{background:var(--tint);}
+  .cn-item.active{background:var(--ink);color:var(--surface);}
+  .cn-dot{width:7px;height:7px;border-radius:50%;background:var(--line2);flex-shrink:0;}
+  .cn-item.active .cn-dot{background:var(--surface);}
+
+  /* ===================== WORKS ===================== */
+  .proj-list{margin-top:44px;display:flex;flex-direction:column;gap:22px;}
+  .proj{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:30px 34px;}
+  .proj-top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px;}
+  .proj .pcat{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);}
+  .proj .badge{font-size:13px;color:var(--ink);background:var(--cream);border:1px solid var(--line2);border-radius:999px;padding:4px 13px;white-space:nowrap;}
+  .proj h3{font-size:25px;font-weight:600;letter-spacing:-.5px;line-height:1.2;margin-bottom:5px;}
+  .proj .psub{font-size:14px;color:var(--muted);margin-bottom:24px;}
+  .proj .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:24px 40px;margin-bottom:22px;}
+  .proj .pgrid h5{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+  .proj .pgrid p{font-size:14.5px;line-height:1.7;color:var(--ink82);}
+  .tagrow{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:22px;}
+  .tag{font-size:12.5px;color:var(--ink82);background:var(--cream);border:1px solid var(--line);border-radius:7px;padding:4px 11px;}
+  .result{font-size:14px;color:var(--ink82);line-height:1.6;background:var(--cream);border:1px solid var(--line);border-radius:10px;padding:14px 16px;}
+  .result b{font-weight:600;color:var(--ink);}
+  .case-link{display:inline-block;margin-top:18px;font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line2);border-radius:7px;padding:8px 16px;transition:background .2s;}
+  .case-link:hover{background:var(--tint);}
+  .notes{margin-top:108px;}
+  .note-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:28px;}
+  .note{display:flex;align-items:flex-start;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px 22px;transition:border-color .2s;}
+  .note:hover{border-color:var(--line2);}
+  .note .nnum{font-family:ui-monospace,monospace;font-size:13px;color:var(--muted);padding-top:1px;}
+  .note .ntitle{font-size:15.5px;line-height:1.45;color:var(--ink);flex:1;}
+  .note .nsoon{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 9px;white-space:nowrap;align-self:center;}
+
+  /* ===================== WORKBENCH ===================== */
+  .modules{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:44px;}
+  .module{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;min-height:142px;}
+  .module .mk{font-family:ui-monospace,monospace;font-size:12px;color:var(--muted);}
+  .module strong{display:block;font-size:17px;font-weight:600;margin-top:10px;letter-spacing:-.2px;}
+  .module p{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.55;}
+  .embed{margin-top:24px;border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden;}
+  .embed .bar{display:flex;align-items:center;gap:7px;padding:12px 16px;border-bottom:1px solid var(--line);}
+  .embed .bar .d{width:11px;height:11px;border-radius:50%;background:var(--line);}
+  .embed .bar span{margin-left:8px;font-size:12px;color:var(--muted);}
+  .embed .slot{height:380px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;background:var(--cream);}
+  .embed .slot .ic{width:48px;height:48px;border-radius:13px;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--ink);}
+  .embed .slot .big{font-size:16px;color:var(--ink);}
+  .embed .slot .small{font-size:13px;color:var(--muted);max-width:340px;line-height:1.55;}
+
+  .footer{border-top:1px solid var(--line);margin-top:96px;padding-top:28px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;}
+  .footer a{color:var(--ink);}
+  .contact-actions{display:flex;flex-wrap:wrap;gap:10px;}
+
+  /* ===================== mobile hint ===================== */
+  .mhint{display:none;}
+  @media(max-width:768px){
+    .mhint{display:flex;align-items:center;gap:10px;position:fixed;left:50%;bottom:16px;transform:translateX(-50%) translateY(8px);
+      z-index:80;max-width:calc(100vw - 24px);background:rgba(28,28,28,.92);color:var(--surface);
+      border-radius:999px;padding:9px 12px 9px 16px;font-size:12.5px;line-height:1.3;white-space:nowrap;
+      box-shadow:0 6px 20px rgba(28,28,28,.22);backdrop-filter:blur(8px);opacity:0;pointer-events:none;
+      transition:opacity .4s ease,transform .4s ease;}
+    .mhint.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto;}
+    .mhint b{font-weight:600;}
+    .mhint .x{flex-shrink:0;width:22px;height:22px;border-radius:999px;border:none;background:rgba(252,251,248,.14);
+      color:var(--surface);font-size:14px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  }
+
+  @media(max-width:768px){
+    .nav{padding:12px 16px;}.tabs button{padding:6px 9px;font-size:13px;}.tabs button .n{display:none;}
+    .wrap{padding:104px 18px 80px;} h2.sec{font-size:32px;letter-spacing:-.6px;} h3.sub{font-size:26px;} .lede{font-size:16px;}
+
+    /* hero terminal — cap whole macbook to one width, percentage-based parts, content-height screen */
+    .stage{justify-content:flex-start;padding:92px 16px 28px;gap:18px;overflow-y:auto;overflow-x:hidden;}
+    .mb{width:100%;max-width:330px;}
+    .mb-bezel{width:100%;max-width:100%;padding:10px;padding-top:0;}
+    .mb-hinge{width:100%;max-width:98%;}
+    .mb-base{width:100%;max-width:100%;}
+    .mb-shadow{width:100%;max-width:86%;}
+    .mb-screen{width:100%;aspect-ratio:auto;}
+    .term{height:auto;min-height:226px;font-size:10.5px;padding:10px 13px 14px;line-height:1.62;overflow:hidden;}
+    .term .ln{overflow-wrap:anywhere;}
+    .term-bar{padding-bottom:8px;margin-bottom:8px;}
+
+    /* works / bench */
+    .proj{padding:22px 18px;} .proj .pgrid{grid-template-columns:1fr;gap:16px;}
+    .proj-top{flex-wrap:wrap;} .proj h3{font-size:21px;}
+    .note-grid{grid-template-columns:1fr;}
+    .modules{grid-template-columns:1fr 1fr;}
+    .embed .slot{height:300px;}
+    .footer{flex-direction:column;align-items:flex-start;gap:12px;}
+
+    /* resume canvas -> vertical card stack */
+    .canvas-nav{display:none;} .canvas-tools{display:none;}
+    .canvas-viewport{height:100vh;height:100dvh;overflow-y:auto;overflow-x:hidden;cursor:default;
+      padding:92px 16px 56px;background-size:22px 22px;}
+    .canvas-surface{position:static;width:auto;height:auto;transform:none!important;}
+    .ccard{position:static!important;left:auto!important;top:auto!important;width:auto!important;
+      margin:0 0 14px;cursor:default;}
+    .ccard.hero-card h4{font-size:22px;}
+  }
+</style>
+</head>
+<body>
+
+  <div class="mhint" id="mhint"><span>📱 已适配手机 · <b>用电脑访问阅读体验更佳</b></span><button class="x" id="mhintX" aria-label="关闭">×</button></div>
+
+  <nav class="nav" id="nav">
+    <div class="brand">董昱<small>AI 产品经理</small></div>
+    <div class="tabs" id="tabs">
+      <button data-tab="home" class="active"><span class="n">01</span>主页</button>
+      <button data-tab="resume"><span class="n">02</span>履历</button>
+      <button data-tab="works"><span class="n">03</span>作品集</button>
+      <button data-tab="bench"><span class="n">04</span>工作台</button>
+    </div>
+  </nav>
+
+  <!-- ============ HOME ============ -->
+  <main class="page active" id="page-home">
+    <div class="stage">
+      <div class="mb" id="mb">
+        <div class="mb-bezel" id="bezel">
+          <div class="mb-notch"></div>
+          <div class="mb-screen">
+            <div class="term">
+              <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">dongyu — portfolio — zsh</span></div>
+              <div id="lines"></div>
+            </div>
+          </div>
+        </div>
+        <div class="mb-hinge"></div><div class="mb-base"></div><div class="mb-shadow"></div>
+      </div>
+      <div class="cta" id="cta">
+        <button class="btn" id="enterBtn">进入</button>
+        <div class="hint">或按 <kbd>Enter</kbd></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============ RESUME (canvas) ============ -->
+  <main class="page" id="page-resume">
+    <aside class="canvas-nav" id="canvasNav">
+      <div class="cn-head">履历 · Layers</div>
+      <div class="cn-item active" data-target="card-about"><span class="cn-dot"></span>关于我</div>
+      <div class="cn-sub">经历</div>
+      <div class="cn-item" data-target="card-ngw"><span class="cn-dot"></span>牛股王 · 现在</div>
+      <div class="cn-item" data-target="card-jsyl"><span class="cn-dot"></span>金声玉亮</div>
+      <div class="cn-item" data-target="card-citi"><span class="cn-dot"></span>花旗集团</div>
+      <div class="cn-sub">背景</div>
+      <div class="cn-item" data-target="card-edu"><span class="cn-dot"></span>教育</div>
+      <div class="cn-item" data-target="card-skills"><span class="cn-dot"></span>能力栈</div>
+      <div class="cn-item" data-target="card-cert"><span class="cn-dot"></span>证书</div>
+      <div class="cn-item" data-target="card-contact"><span class="cn-dot"></span>联系</div>
+    </aside>
+
+    <div class="canvas-viewport" id="cv">
+      <div class="canvas-surface" id="cs">
+
+        <!-- Row 1: identity + experience -->
+        <div class="ccard hero-card" id="card-about" style="left:80px;top:90px;width:360px;">
+          <div class="ct-kick">About</div>
+          <h4>董昱</h4>
+          <div class="meta">开发出身的 AI 产品经理 · 5 年金融行业经验</div>
+          <div class="big">在证券 / 投顾一线做金融智能体落地,有银行级合规与 B 端企业级产品底子。能从业务拆解一路做到能跑的 POC。</div>
+        </div>
+
+        <div class="ccard" id="card-ngw" style="left:500px;top:90px;width:300px;">
+          <div class="ct-kick">Now · 2025.11 – 至今</div>
+          <h4>海能证券投顾（牛股王）</h4>
+          <div class="meta">高级 AI 产品经理 · 外部合作项目负责人</div>
+          <ul>
+            <li>对接腾讯、招商证券国际等外部合作</li>
+            <li>金融智能体 / AI+量化 / 券商 AI 应用</li>
+            <li>产品规划、方案设计到原型交付</li>
+          </ul>
+        </div>
+
+        <div class="ccard" id="card-jsyl" style="left:840px;top:90px;width:300px;">
+          <div class="ct-kick">2025.04 – 2025.09</div>
+          <h4>金声玉亮</h4>
+          <div class="meta">创始产品经理 · AI 投资决策 Agent</div>
+          <ul>
+            <li>1.5 个月上线第一版 MVP</li>
+            <li>3 个月 800+ 种子用户,7 日活 43%</li>
+            <li>获头部风投百万美金投资意向书</li>
+          </ul>
+        </div>
+
+        <div class="ccard" id="card-citi" style="left:1180px;top:90px;width:360px;">
+          <div class="ct-kick">2021.07 – 2025.05</div>
+          <h4>花旗集团</h4>
+          <div class="meta">金融市场与信用风险技术部 · AI 产品经理 / 应用分析师</div>
+          <ul>
+            <li>RegIntel 合规问答 Agent:提效 80%+、意图识别 92%,获花旗中国 Best Practice of AI 奖</li>
+            <li>ARF 监管报送平台:50 亿+ 数据、2 年 100% 准时,关键报表 6h→30min</li>
+          </ul>
+        </div>
+
+        <!-- Row 2: background -->
+        <div class="ccard" id="card-edu" style="left:80px;top:420px;width:360px;">
+          <div class="ct-kick">Education</div>
+          <h4>康考迪亚大学</h4>
+          <div class="meta">电子及计算机工程 · 工程硕士 · 2019–2021</div>
+          <h4 style="margin-top:12px;">中南大学</h4>
+          <div class="meta">电气工程及其自动化 工学学士 + 法语 文学学士 · 2015–2019</div>
+        </div>
+
+        <div class="ccard" id="card-skills" style="left:500px;top:420px;width:600px;">
+          <div class="ct-kick">Skills</div>
+          <h4 style="margin-bottom:12px;">能力栈</h4>
+          <div class="chips">
+            <span class="chip">多智能体工作流</span><span class="chip">Agentic Loop</span><span class="chip">上下文管理</span>
+            <span class="chip">Prompt 工程</span><span class="chip">工具调用 / MCP</span><span class="chip">Skill 设计</span>
+            <span class="chip">RAG</span><span class="chip">智能体评测</span><span class="chip">券商 / 投顾 / 量化</span>
+            <span class="chip">投研能力产品化</span><span class="chip">金融合规边界</span><span class="chip">Figma 原型</span>
+            <span class="chip">Vibe Coding</span><span class="chip">Java</span><span class="chip">Python</span><span class="chip">SQL</span><span class="chip">API 设计</span>
+          </div>
+        </div>
+
+        <div class="ccard" id="card-cert" style="left:1180px;top:420px;width:240px;">
+          <div class="ct-kick">Certificate</div>
+          <h4>证券从业资格证</h4>
+          <div class="meta">证券行业从业资质</div>
+        </div>
+
+        <div class="ccard" id="card-contact" style="left:1180px;top:600px;width:300px;">
+          <div class="ct-kick">Contact</div>
+          <ul>
+            <li><a href="mailto:dynamite1864@163.com">dynamite1864@163.com</a></li>
+            <li>+86 18508461864（微信同号）</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+    <div class="canvas-tools">
+      <span class="lbl">拖动平移 · 滚轮缩放</span>
+      <button id="zoomOut">−</button><button id="zoomReset">⌂</button><button id="zoomIn">+</button>
+    </div>
+  </main>
+
+  <!-- ============ WORKS ============ -->
+  <main class="page" id="page-works">
+    <div class="scroller"><div class="wrap">
+      <div class="kicker">Selected Work</div>
+      <h2 class="sec">精选项目</h2>
+      <p class="lede">挑了三个最能代表当前方向的案例:金融智能体、金融 Skill 产品化、AI+量化。都不是 demo,是过了真实约束的东西。</p>
+
+      <div class="proj-list">
+        <article class="proj">
+          <div class="proj-top"><span class="pcat">01 · 金融智能体</span><span class="badge">✓ 中标</span></div>
+          <h3>从“金融问答”到能交付的券商 AI App</h3>
+          <div class="psub">腾讯 × 招商证券国际 · 港美股金融智能体 POC</div>
+          <div class="pgrid">
+            <div><h5>挑战</h5><p>客户需求发散,既要金融专业性、AI 差异化,又要守住合规边界。直接做问答框无法承接复杂意图、解释数据来源。</p></div>
+            <div><h5>我做的事</h5><p>把“问答”重构成用户意图 + 数据能力 + 智能体功能 + 合规输出四层;梳理 6 类意图、500+ 字段口径,设计数据缺失降级策略,Vibe Coding 出可演示 POC。</p></div>
+          </div>
+          <div class="tagrow"><span class="tag">数据 MCP</span><span class="tag">多维雷达诊断</span><span class="tag">雷达日历</span><span class="tag">Prompt 工作流</span><span class="tag">合规边界</span></div>
+          <div class="result"><b>结果:</b>差异化设计与现场 POC 支撑腾讯成功中标;中标后持续参与场景拆解,并受邀参与国投、银河等后续金融智能体项目。</div>
+          <a class="case-link" href="./cases/ai-xiaozhao.html">查看完整案例 →</a>
+        </article>
+
+        <article class="proj">
+          <div class="proj-top"><span class="pcat">02 · Skill 产品化</span><span class="badge">✓ 发布会案例</span></div>
+          <h3>把投研经验封装成可调用的金融 Skill</h3>
+          <div class="psub">腾讯 FinClaw · 金融行业首批 Skill 试点</div>
+          <div class="pgrid">
+            <div><h5>挑战</h5><p>投研能力分散在数据、人工经验和复杂流程里,用户难直接调用,平台也难规模化分发与商业化。</p></div>
+            <div><h5>我做的事</h5><p>规划并开发 11 个金融 Skill(市场情绪、主力资金、龙虎榜、机构动向、正宗产业库、题材产业链…),定义入参/输出/异常引导;并反向参与 Skill 加密、Token 计费、应用市场分发等平台共建。</p></div>
+          </div>
+          <div class="tagrow"><span class="tag">Skill Catalog</span><span class="tag">投研产品化</span><span class="tag">平台共建</span><span class="tag">Token 计费</span></div>
+          <div class="result"><b>结果:</b>“正宗产业库”入选腾讯 6 月 5 日发布会案例展示;11 个 Skill 已完成开发,即将上线推送牛股王用户。</div>
+          <a class="case-link" href="./cases/finclaw-skill.html">查看完整案例 →</a>
+        </article>
+
+        <article class="proj">
+          <div class="proj-top"><span class="pcat">03 · AI + 量化</span><span class="badge">✓ 已跑通</span></div>
+          <h3>让自然语言变成可验证的量化策略</h3>
+          <div class="psub">自研多 Agent 策略系统 · 上架 FinClaw 应用市场</div>
+          <div class="pgrid">
+            <div><h5>挑战</h5><p>普通用户不会选因子、配风控,看不懂回测;但纯靠大模型生成策略又难以验证。生成式体验和确定性验证要在同一条链路里。</p></div>
+            <div><h5>我做的事</h5><p>搭含流程规划、工具调用、子智能体并行(参考 Claude Code fork)、ReAct 的多 Agent 框架;设计 8 步 Agentic Loop,LLM 负责理解与解释,量化引擎与遗传算法负责计算、回测、寻优。</p></div>
+          </div>
+          <div class="tagrow"><span class="tag">Agentic Loop</span><span class="tag">子 Agent 并行</span><span class="tag">回测引擎</span><span class="tag">遗传算法</span></div>
+          <div class="result"><b>结果:</b>完整系统跑通,覆盖自然语言策略构建、回测验证、解读到持续优化;核心能力抽象为轻量化量化应用上架 FinClaw。</div>
+          <a class="case-link" href="./cases/quant-agent.html">查看完整案例 →</a>
+        </article>
+      </div>
+
+      <div class="notes">
+        <div class="kicker">Build Notes</div>
+        <h3 class="sub">我怎么想 AI 产品</h3>
+        <p class="lede" style="margin-top:12px;">短观点,比长文章更能看出产品判断。陆续补上。</p>
+        <div class="note-grid">
+          <div class="note"><span class="nnum">01</span><span class="ntitle">为什么不是所有金融能力都该做成 Skill</span><span class="nsoon">即将发布</span></div>
+          <div class="note"><span class="nnum">02</span><span class="ntitle">AI+量化:大模型该做什么,不该做什么</span><span class="nsoon">即将发布</span></div>
+          <div class="note"><span class="nnum">03</span><span class="ntitle">从 Prompt 到 Agentic Loop:复杂任务怎么拆</span><span class="nsoon">即将发布</span></div>
+          <div class="note"><span class="nnum">04</span><span class="ntitle">金融智能体的数据缺失,为什么不能简单拒答</span><span class="nsoon">即将发布</span></div>
+          <div class="note"><span class="nnum">05</span><span class="ntitle">客户说“做个 AI 问股”,产品经理真正要拆什么</span><span class="nsoon">即将发布</span></div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <span style="color:var(--muted);font-size:14px;">董昱 · AI 产品经理</span>
+        <div class="contact-actions">
+          <a class="btn ghost" href="mailto:dynamite1864@163.com">dynamite1864@163.com</a>
+          <a class="btn ghost" href="tel:+8618508461864">+86 18508461864</a>
+        </div>
+      </div>
+    </div></div>
+  </main>
+
+  <!-- ============ WORKBENCH ============ -->
+  <main class="page" id="page-bench">
+    <div class="scroller"><div class="wrap">
+      <div class="kicker">Currently Building</div>
+      <h2 class="sec">AI 产品工作台</h2>
+      <p class="lede">面向复杂产品任务的多 Agent 协作工作台——上下文管理、任务拆解、多 Agent 并行、分步撰写与质量校验。这页放的是我现在还在亲手做的东西。</p>
+
+      <div class="modules">
+        <div class="module"><span class="mk">01</span><strong>Context</strong><p>需求、约束、资料统一沉淀</p></div>
+        <div class="module"><span class="mk">02</span><strong>Plan</strong><p>任务拆解与角色分工</p></div>
+        <div class="module"><span class="mk">03</span><strong>Agents</strong><p>研究、产品、评测并行</p></div>
+        <div class="module"><span class="mk">04</span><strong>Review</strong><p>质量校验与版本沉淀</p></div>
+      </div>
+
+      <div class="embed">
+        <div class="bar"><span class="d"></span><span class="d"></span><span class="d"></span><span>workbench · 预览</span></div>
+        <!-- 把下面整个 .slot 替换成 <iframe src="你的工具地址" style="width:100%;height:560px;border:none;display:block;"></iframe> -->
+        <div class="slot">
+          <div class="ic">⌘</div>
+          <div class="big">实时工作台预览</div>
+          <div class="small">这里会嵌入正在运行的工作台。给我线上地址,我接成实时 iframe。</div>
+        </div>
+      </div>
+    </div></div>
+  </main>
+
+<script>
+(function(){
+  'use strict';
+  var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms);});};
+
+  /* ---------- tab router ---------- */
+  var TABS=['home','resume','works','bench'];
+  var nav=document.getElementById('nav');
+  var tabsEl=document.getElementById('tabs');
+  var canvasInited=false;
+  function switchTab(tab){
+    if(TABS.indexOf(tab)<0) tab='home';
+    TABS.forEach(function(t){document.getElementById('page-'+t).classList.toggle('active',t===tab);});
+    tabsEl.querySelectorAll('button').forEach(function(b){b.classList.toggle('active',b.dataset.tab===tab);});
+    if(tab==='home') resetHero();
+    if(tab==='resume') initCanvas();
+  }
+  tabsEl.addEventListener('click',function(e){var b=e.target.closest('button');if(b) switchTab(b.dataset.tab);});
+
+  /* ---------- terminal hero ---------- */
+  var linesEl=document.getElementById('lines'), cta=document.getElementById('cta');
+  var typed=false;
+  function el(cls,html){var d=document.createElement('div');d.className='ln '+(cls||'');if(html!=null)d.innerHTML=html;linesEl.appendChild(d);return d;}
+  async function typeCmd(text){
+    var d=el('');d.innerHTML='<span class="prompt">$ </span><span class="cmd"></span><span class="cursor"></span>';
+    var span=d.querySelector('.cmd'),cur=d.querySelector('.cursor');
+    for(var i=0;i<text.length;i++){span.textContent+=text[i];await sleep(72+Math.random()*70);}
+    cur.remove();await sleep(440);
+  }
+  function out(html){el('out',html);}
+  async function blank(){el('','&nbsp;');await sleep(110);}
+  async function runTerminal(){
+    await sleep(650);
+    await typeCmd('whoami');
+    out('<span class="out">董昱 · 开发出身的 AI 产品经理</span>'); await sleep(680);
+    await blank();
+    await typeCmd('cat about.md');
+    out('<span class="out"><span class="prompt">&gt; </span>能自己写代码把产品做出来，也享受跟一群人一起把事做成</span>'); await sleep(440);
+    out('<span class="out">  ESFJ / 写代码的产品人 / 跟 AI 搭档干活</span>'); await sleep(400);
+    out('<span class="out">  中南大学 电气+法语 → 康考迪亚 工程硕士 → AI 产品</span>'); await sleep(680);
+    await blank();
+    await typeCmd('echo $belief');
+    out('<span class="out">与其写一份漂亮的 PRD，不如先让它真的跑起来。</span>'); await sleep(720);
+    await blank();
+    el('').innerHTML='<span class="prompt">$ </span><span class="cmd">open portfolio</span><span class="cursor"></span>';
+    await sleep(620);
+    typed=true; cta.classList.add('show'); nav.classList.add('show');
+  }
+  function resetHero(){var mb=document.getElementById('mb');mb.classList.remove('zoom');mb.style.transform='';if(typed)cta.classList.add('show');}
+
+  /* ---------- launch zoom ---------- */
+  var launching=false;
+  function launch(){
+    if(!typed||launching) return; launching=true;
+    var mb=document.getElementById('mb'),screen=mb.querySelector('.mb-screen'),overlay=document.getElementById('overlay');
+    cta.classList.remove('show');
+    var r=screen.getBoundingClientRect(),vw=innerWidth,vh=innerHeight;
+    var scale=Math.max(vw/r.width,vh/r.height)*1.08;
+    var tx=vw/2-(r.left+r.width/2), ty=vh/2-(r.top+r.height/2);
+    mb.classList.add('zoom');
+    requestAnimationFrame(function(){requestAnimationFrame(function(){mb.style.transform='translate('+tx+'px,'+ty+'px) scale('+scale+')';});});
+    setTimeout(function(){overlay.classList.add('on');},820);
+    setTimeout(function(){switchTab('resume');launching=false;setTimeout(function(){overlay.classList.remove('on');},220);},1280);
+  }
+  document.getElementById('enterBtn').addEventListener('click',launch);
+  document.getElementById('bezel').addEventListener('click',function(){if(typed)launch();});
+  document.addEventListener('keydown',function(e){if(e.key==='Enter'&&document.getElementById('page-home').classList.contains('active')&&typed)launch();});
+
+  /* ---------- resume canvas: pan + zoom + drag cards ---------- */
+  function initCanvas(){
+    if(canvasInited) return;
+    // mobile: cards render as a static vertical stack (CSS); skip pan/zoom/drag so it scrolls normally
+    if(window.matchMedia&&window.matchMedia('(max-width:768px)').matches) return;
+    canvasInited=true;
+    var vp=document.getElementById('cv'),cs=document.getElementById('cs');
+    var navEl=document.getElementById('canvasNav');
+    var scale=0.85,x=0,y=0;
+    function padL(){var w=(navEl&&navEl.offsetWidth)?navEl.offsetWidth:0;return w?w+48:40;}
+    function apply(){cs.style.transform='translate('+x+'px,'+y+'px) scale('+scale+')';}
+    function move(anim){if(anim){cs.style.transition='transform .6s cubic-bezier(.4,0,.2,1)';setTimeout(function(){cs.style.transition='';},640);}apply();}
+
+    function bbox(){var minx=1e9,miny=1e9,maxx=-1e9,maxy=-1e9;
+      cs.querySelectorAll('.ccard').forEach(function(c){var l=c.offsetLeft,t=c.offsetTop;
+        minx=Math.min(minx,l);miny=Math.min(miny,t);maxx=Math.max(maxx,l+c.offsetWidth);maxy=Math.max(maxy,t+c.offsetHeight);});
+      return {x:minx,y:miny,w:maxx-minx,h:maxy-miny};}
+    function fitAll(anim){var b=bbox(),pl=padL(),aw=vp.clientWidth-pl-48,ah=vp.clientHeight-130;
+      scale=Math.max(.45,Math.min(1,aw/(b.w+40),ah/(b.h+40)));
+      x=pl+(aw-b.w*scale)/2-b.x*scale; y=80+(ah-b.h*scale)/2-b.y*scale; if(y<70)y=70; move(anim);}
+    fitAll(false);
+
+    function focusCard(id){var card=document.getElementById(id);if(!card)return;
+      var pl=padL(),aw=vp.clientWidth-pl,cx=card.offsetLeft+card.offsetWidth/2,cy=card.offsetTop+card.offsetHeight/2;
+      if(scale<0.8)scale=0.95;
+      x=pl+aw/2-cx*scale; y=vp.clientHeight/2-cy*scale; move(true);
+      cs.querySelectorAll('.ccard').forEach(function(c){c.classList.remove('focus');});
+      card.classList.add('focus');setTimeout(function(){card.classList.remove('focus');},1400);}
+
+    var navItems=document.querySelectorAll('#canvasNav .cn-item');
+    navItems.forEach(function(it){it.addEventListener('click',function(){
+      navItems.forEach(function(n){n.classList.remove('active');});it.classList.add('active');focusCard(it.dataset.target);});});
+
+    // pan background
+    var panning=false,sx,sy,ox,oy;
+    vp.addEventListener('pointerdown',function(e){if(e.target.closest('.ccard'))return;
+      panning=true;vp.classList.add('grabbing');sx=e.clientX;sy=e.clientY;ox=x;oy=y;vp.setPointerCapture(e.pointerId);});
+    vp.addEventListener('pointermove',function(e){if(!panning)return;x=ox+(e.clientX-sx);y=oy+(e.clientY-sy);apply();});
+    vp.addEventListener('pointerup',function(){panning=false;vp.classList.remove('grabbing');});
+    vp.addEventListener('pointercancel',function(){panning=false;vp.classList.remove('grabbing');});
+
+    // wheel zoom around cursor
+    vp.addEventListener('wheel',function(e){e.preventDefault();
+      var r=vp.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+      var ns=Math.min(1.6,Math.max(.4,scale*(e.deltaY<0?1.12:.89)));
+      x=mx-(mx-x)*(ns/scale);y=my-(my-y)*(ns/scale);scale=ns;apply();},{passive:false});
+
+    function zoomBtn(f){var cx=vp.clientWidth/2,cy=vp.clientHeight/2,ns=Math.min(1.6,Math.max(.4,scale*f));
+      x=cx-(cx-x)*(ns/scale);y=cy-(cy-y)*(ns/scale);scale=ns;apply();}
+    document.getElementById('zoomIn').onclick=function(){zoomBtn(1.15);};
+    document.getElementById('zoomOut').onclick=function(){zoomBtn(.87);};
+    document.getElementById('zoomReset').onclick=function(){fitAll(true);};
+
+    // drag individual cards
+    cs.querySelectorAll('.ccard').forEach(function(card){
+      card.addEventListener('pointerdown',function(e){e.stopPropagation();
+        var aX=e.clientX,aY=e.clientY,l=parseFloat(card.style.left),t=parseFloat(card.style.top);card.setPointerCapture(e.pointerId);
+        function mv(ev){card.style.left=(l+(ev.clientX-aX)/scale)+'px';card.style.top=(t+(ev.clientY-aY)/scale)+'px';}
+        function up(){card.removeEventListener('pointermove',mv);card.removeEventListener('pointerup',up);}
+        card.addEventListener('pointermove',mv);card.addEventListener('pointerup',up);});
+    });
+  }
+
+  /* ---------- mobile hint ---------- */
+  (function(){
+    var hint=document.getElementById('mhint');if(!hint)return;
+    var isMobile=window.matchMedia&&window.matchMedia('(max-width:768px)').matches;
+    var dismissed=false;try{dismissed=localStorage.getItem('mhintHidden')==='1';}catch(e){}
+    if(!isMobile||dismissed)return;
+    setTimeout(function(){hint.classList.add('show');},900);
+    document.getElementById('mhintX').addEventListener('click',function(){
+      hint.classList.remove('show');try{localStorage.setItem('mhintHidden','1');}catch(e){}});
+    setTimeout(function(){hint.classList.remove('show');},9000);
+  })();
+
+  runTerminal();
+})();
+</script>
+</body>
+</html>

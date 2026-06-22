@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="案例 · 腾讯 × 招商证券国际 港美股金融智能体。把"AI 问股"拆成可回答、可解释、可守合规的产品系统。" />
+<title>港美股金融智能体 · 案例 · 董昱</title>
+<style>
+  :root{
+    --cream:#f7f4ed;--surface:#fcfbf8;--ink:#1c1c1c;--ink82:rgba(28,28,28,.82);
+    --muted:#5f5f5d;--line:#eceae4;--line2:rgba(28,28,28,.4);--tint:rgba(28,28,28,.04);
+    --up:#5f8c63;--down:#b5563f;--hold:#b3a86a;--accent:#3b5b8c;
+  }
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  html,body{overflow-x:hidden;}
+  body{font-family:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;
+    background:var(--cream);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.6;}
+  ::selection{background:rgba(28,28,28,.12);}
+  a{color:var(--ink);}
+  .wrap{max-width:920px;margin:0 auto;padding:0 28px;}
+  .topbar{position:sticky;top:0;z-index:30;background:rgba(247,244,237,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);}
+  .topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:58px;}
+  .back{font-size:14px;color:var(--muted);text-decoration:none;}
+  .back:hover{color:var(--ink);}
+  .topbar .who{font-size:14px;font-weight:600;}
+
+  .hero{padding:72px 0 44px;}
+  .eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:18px;}
+  .badge{display:inline-block;font-size:12.5px;color:var(--ink);background:var(--surface);border:1px solid var(--line2);border-radius:999px;padding:4px 13px;margin-left:10px;vertical-align:middle;}
+  h1{font-size:46px;font-weight:600;letter-spacing:-1.3px;line-height:1.08;margin-bottom:20px;}
+  .lead{font-size:19px;line-height:1.5;color:var(--ink82);max-width:720px;}
+  .meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px;}
+  .chip{font-size:12.5px;color:var(--ink82);background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:4px 11px;}
+
+  section{padding:36px 0;border-top:1px solid var(--line);}
+  .kick{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:14px;}
+  h2{font-size:30px;font-weight:600;letter-spacing:-.7px;line-height:1.15;margin-bottom:18px;}
+  h3{font-size:18px;font-weight:600;letter-spacing:-.2px;margin-bottom:6px;}
+  p.body{font-size:16px;color:var(--ink82);max-width:740px;margin-bottom:14px;}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px;}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px 26px;}
+  .card .n{font-family:ui-monospace,monospace;font-size:12px;color:var(--muted);}
+  .card p{font-size:14.5px;color:var(--ink82);line-height:1.65;margin-top:8px;}
+  .decisions{display:flex;flex-direction:column;gap:14px;margin-top:8px;}
+  .decision{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:0 12px 12px 0;padding:18px 22px;}
+  .decision h3{margin-bottom:5px;}
+  .decision p{font-size:14.5px;color:var(--ink82);}
+
+  /* answer schema list */
+  .schema{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;margin-top:10px;counter-reset:s;}
+  .schema div{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;color:var(--ink82);padding:9px 0;border-bottom:1px solid var(--line);}
+  .schema div::before{counter-increment:s;content:counter(s,decimal-leading-zero);font-family:ui-monospace,monospace;font-size:12px;color:var(--muted);padding-top:2px;}
+  .schema b{color:var(--ink);font-weight:600;}
+
+  /* component showcase */
+  .demo{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:26px;margin-top:10px;}
+  .demo + .demo{margin-top:16px;}
+  .demo-grid{display:grid;grid-template-columns:auto 1fr;gap:30px;align-items:center;}
+  .demo-cap{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:4px;}
+  .demo-title{font-size:18px;font-weight:600;margin-bottom:10px;}
+  .demo-read{font-size:14.5px;color:var(--ink82);line-height:1.65;}
+  .demo-read b{color:var(--ink);}
+  .note-mini{font-size:12px;color:var(--muted);margin-top:14px;}
+
+  /* gauge */
+  .gauge-wrap{width:100%;max-width:300px;margin:0 auto;text-align:center;}
+  #gauge{width:100%;height:auto;display:block;}
+  .gauge-center{margin-top:-46px;}
+  .gauge-center .rank{font-size:13px;color:var(--up);font-weight:600;letter-spacing:1px;}
+  .gauge-center .score{font-size:40px;font-weight:600;letter-spacing:-1px;line-height:1;}
+  .gauge-center .score small{font-size:16px;color:var(--muted);font-weight:400;}
+  .dist{display:flex;gap:5px;margin-top:14px;justify-content:center;}
+  .dist span{font-size:11px;color:var(--muted);}
+  .target{display:flex;justify-content:space-between;gap:12px;margin-top:16px;border-top:1px solid var(--line);padding-top:14px;}
+  .target div{text-align:center;flex:1;}
+  .target .v{font-size:18px;font-weight:600;}
+  .target .l{font-size:11px;color:var(--muted);margin-top:2px;}
+  .target .up{color:var(--up);}
+
+  /* radar */
+  .radar-wrap{width:100%;max-width:280px;margin:0 auto;}
+  #radar{width:100%;height:auto;display:block;}
+  .radar-score{text-align:center;font-size:13px;color:var(--muted);margin-top:6px;}
+  .radar-score b{font-size:22px;color:var(--ink);font-weight:600;}
+
+  /* calendar */
+  .cal{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;}
+  .cal .c{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;}
+  .cal .c .t{font-size:15px;font-weight:600;}
+  .cal .c .d{font-size:13px;color:var(--muted);margin-top:5px;line-height:1.5;}
+  .cal .c .src{font-size:11px;color:var(--muted);font-family:ui-monospace,monospace;margin-top:8px;}
+
+  .result{background:var(--ink);color:var(--surface);border-radius:16px;padding:30px 32px;margin-top:10px;}
+  .result h3{color:var(--surface);}
+  .result ul{list-style:none;margin-top:12px;display:flex;flex-direction:column;gap:9px;}
+  .result li{font-size:15px;color:rgba(252,251,248,.88);padding-left:20px;position:relative;line-height:1.5;}
+  .result li::before{content:"✓";position:absolute;left:0;color:rgba(252,251,248,.6);}
+
+  footer{padding:40px 0 64px;color:var(--muted);font-size:14px;}
+  footer a{text-decoration:none;}
+  @media(max-width:760px){
+    h1{font-size:32px;letter-spacing:-.6px;} h2{font-size:24px;}
+    .two,.schema,.cal{grid-template-columns:1fr;} .demo-grid{grid-template-columns:1fr;gap:18px;justify-items:center;text-align:center;}
+    .demo{padding:20px 16px;}
+    .demo-read{text-align:left;}
+  }
+</style>
+</head>
+<body>
+  <div class="topbar"><div class="wrap">
+    <a class="back" href="../index.html">← 返回作品集</a>
+    <span class="who">董昱 · AI 产品经理</span>
+  </div></div>
+
+  <div class="wrap">
+    <header class="hero">
+      <div class="eyebrow">Case 01 · 金融智能体</div>
+      <h1>把“AI 问股”做成券商真能交付的产品<span class="badge">✓ 中标</span></h1>
+      <p class="lead">腾讯 × 招商证券国际，港美股金融智能体 POC。我的工作:把客户一句发散的“做个 AI 问股”,拆成一个能回答、能解释、能守住合规边界的产品系统,并用 Vibe Coding 做出可现场演示的原型。</p>
+      <div class="meta-row">
+        <span class="chip">用户意图体系</span><span class="chip">答复结构设计</span>
+        <span class="chip">规则 + LLM + 联网 混合</span><span class="chip">数据 MCP / 降级策略</span>
+        <span class="chip">雷达日历</span><span class="chip">合规边界</span>
+      </div>
+    </header>
+
+    <section>
+      <div class="kick">背景 & 挑战</div>
+      <h2>问题不是“能不能答股票”,是怎么答得像券商级产品</h2>
+      <p class="body">腾讯参与招商证券国际的 AI App 招投标,客户需求初期发散,同时明确要求体现 AI 差异化与金融专业性。如果只做一个问答框,既无法承接“诊股 / 异动归因 / 多股对比”这类复杂意图,也解释不清数据来源,更没法在招投标现场讲清产品价值。</p>
+      <p class="body">我的判断:必须先把“问答”拆成<b>任务体系</b>,再把每类任务映射到数据、工具、输出结构和合规约束——让模型负责理解和表达,让确定性的数据与规则负责事实。</p>
+    </section>
+
+    <section>
+      <div class="kick">我的角色</div>
+      <h2>金融业务与 AI 产品之间的衔接人</h2>
+      <p class="body">作为项目中负责金融业务与 AI 产品衔接的核心成员,我参与从方案设计、Prompt 与评测,到 POC 验证的完整链路:把客户原始的“金融问答”需求,重构为“用户意图 + 数据能力 + 智能体功能 + 合规输出”的产品体系,并协同腾讯产品、技术、售前与客户团队对齐。</p>
+    </section>
+
+    <section>
+      <div class="kick">我做了什么</div>
+      <h2>四件事,把一句需求变成一套系统</h2>
+      <div class="two">
+        <div class="card"><span class="n">01</span><h3 style="margin-top:8px;">拆出意图体系</h3>
+          <p>把模糊的“问股”归纳为个股问答、个股诊断、市场宏观、异动归因、多股对比、资讯解读等核心意图;凡带具体股票名/代码的查询统一路由到“个股意图”,再定义各自的答复结构与数据依赖。</p></div>
+        <div class="card"><span class="n">02</span><h3 style="margin-top:8px;">设计“理想态”答复结构</h3>
+          <p>把一个个股回答拆成实时行情、分析师仪表盘、基本面雷达、宏观风向、板块联动、舆情归因、雷达日历、操作锦囊等模块——让专业投研信息变成用户可读、可追问的产品体验。</p></div>
+        <div class="card"><span class="n">03</span><h3 style="margin-top:8px;">混合逻辑:规则 + LLM + 联网</h3>
+          <p>RSI / 均线趋势 / 估值分位等确定性指标由规则计算;分析师评级、目标价由结构化数据驱动;宏观风向与板块联动用联网搜索取证;LLM 只负责理解意图、整合与解读。</p></div>
+        <div class="card"><span class="n">04</span><h3 style="margin-top:8px;">规划数据与降级策略</h3>
+          <p>梳理行情、基本面、资金、南向、沽空、新闻公告、财报日历等数据 / MCP 能力与 500+ 字段口径;并设计数据缺失时的降级——缺字段、缺时效就讲清“能给什么、为什么给不了”,而不是直接拒答。</p></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="kick">核心组件 · 现场渲染</div>
+      <h2>这两个组件,我用代码重做了一遍</h2>
+      <p class="body">下面不是截图,是按当时的设计逻辑现场渲染的组件——分析师仪表盘的指针、基本面雷达的展开都是实时画的。数据为脱敏示意。</p>
+
+      <div class="demo">
+        <div class="demo-grid">
+          <div class="gauge-wrap">
+            <svg id="gauge" viewBox="0 0 300 176" aria-label="分析师评级仪表盘"></svg>
+            <div class="dist" id="gaugeDist"></div>
+            <div class="target">
+              <div><div class="v">$247.9</div><div class="l">平均目标价</div></div>
+              <div><div class="v up">+19.0%</div><div class="l">上涨空间</div></div>
+              <div><div class="v">47</div><div class="l">分析师</div></div>
+            </div>
+          </div>
+          <div>
+            <div class="demo-cap">华尔街分析师仪表盘</div>
+            <div class="demo-title">把 47 份评级,变成一眼能懂的判断</div>
+            <div class="demo-read">分析师评级、目标价、买卖分布这些<b>确定性数据</b>由结构化接口驱动,LLM 不参与打分——只负责把它解读成人话:“<b>强力买入</b>,但 24 强买与 1 强卖并存,分歧仍在,目标价隐含约 19% 空间。”</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="demo">
+        <div class="demo-grid">
+          <div class="radar-wrap">
+            <svg id="radar" width="280" height="240" viewBox="0 0 280 240" aria-label="基本面雷达图"></svg>
+            <div class="radar-score">综合评分 <b id="radarScore">0.0</b> / 10</div>
+          </div>
+          <div>
+            <div class="demo-cap">基本面雷达</div>
+            <div class="demo-title">六个维度,看清一只股票的“体质”</div>
+            <div class="demo-read">成长、盈利、估值、质量、动量、财务健康六维打分,先有结构化结论,再让 LLM 给出<b>一句话体检</b>:“成长与动量强,估值偏贵——长期向好,但短线有杀估值风险。”这正是把投研经验<b>产品化</b>的样子。</div>
+          </div>
+        </div>
+      </div>
+      <p class="note-mini">注:以上为脱敏示意数据与重绘组件,非客户真实界面。</p>
+    </section>
+
+    <section>
+      <div class="kick">答复结构</div>
+      <h2>一个“个股”回答,内部其实有八层</h2>
+      <div class="schema">
+        <div><span><b>实时行情</b> · 价格、涨跌、量能与多周期表现</span></div>
+        <div><span><b>分析师仪表盘</b> · 评级、目标价、买卖分布</span></div>
+        <div><span><b>基本面雷达</b> · 六维打分 + AI 解读</span></div>
+        <div><span><b>宏观风向</b> · 联网取证政策影响(≤3 点)</span></div>
+        <div><span><b>板块联动</b> · 普跌还是独立下跌</span></div>
+        <div><span><b>舆情归因</b> · 为什么涨 / 跌</span></div>
+        <div><span><b>雷达日历</b> · 临近的高波动事件预警</span></div>
+        <div><span><b>操作锦囊</b> · 波段 / 长线 / 风控 三套策略</span></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="kick">雷达日历 · 风险前置</div>
+      <h2>在用户重仓前,先替他扫雷</h2>
+      <p class="body">金融智能体不能只会报喜。我定义了必须扫描的五类高波动日期,临近自动预警——把“别在财报前赌单边”这种风控,做进产品里。</p>
+      <div class="cal">
+        <div class="c"><div class="t">📊 财报日</div><div class="d">单日可能 ±10%~20%,发布前 3 天高亮、2 周预警。</div><div class="src">source: yahoo</div></div>
+        <div class="c"><div class="t">🎤 重大发布会 / 投资者日</div><div class="d">常见“利好落地即利空”,发布当天往往是高点回调。</div><div class="src">source: 联网搜索</div></div>
+        <div class="c"><div class="t">🏛️ 宏观审判日</div><div class="d">CPI / 非农 / FOMC,带着全市场一起跳,提前 3 天标记。</div><div class="src">source: economic_calendar API</div></div>
+        <div class="c"><div class="t">📉 除息日 / 四巫日</div><div class="d">除息当天自动跳水;期权交割日机构拉扯剧烈。</div><div class="src">source: yahoo / 规则</div></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="kick">关键判断</div>
+      <h2>这些取舍,比“做了什么”更能说明问题</h2>
+      <div class="decisions">
+        <div class="decision"><h3>先定义输出结构,再写 Prompt</h3><p>否则模型容易把金融分析写成泛泛解释,撑不起诊断、对比、归因这些结构化意图。</p></div>
+        <div class="decision"><h3>确定性的事交给规则,解读才交给 LLM</h3><p>评分、估值分位、目标价上涨空间这类能算的,绝不让模型“拍脑袋”——模型只做它擅长的理解与表达。</p></div>
+        <div class="decision"><h3>数据缺失要降级,不是拒答</h3><p>缺字段、缺时效、缺权限时,产品该解释“能给什么、为什么给不了”,这才是券商级的可信度。</p></div>
+        <div class="decision"><h3>把风险日历前置进体验</h3><p>与其等用户踩雷,不如在他重仓前主动预警高波动事件——风控本身就是产品力。</p></div>
+      </div>
+    </section>
+
+    <section style="border-bottom:none;">
+      <div class="kick">结果 & 验证</div>
+      <div class="result">
+        <h3>外部信号</h3>
+        <ul>
+          <li>差异化功能设计与现场 POC 演示,支撑腾讯成功中标</li>
+          <li>中标后持续参与金融智能体的场景拆解、数据对接与功能设计</li>
+          <li>受邀参与国投、银河等后续金融智能体项目的方案交流与建设</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>
+      <a href="../index.html">← 返回作品集</a> · 董昱 · <a href="mailto:dynamite1864@163.com">dynamite1864@163.com</a>
+    </footer>
+  </div>
+
+<script>
+(function(){
+  var deg=function(d){return d*Math.PI/180;};
+  function pt(cx,cy,r,d){var a=deg(d);return [cx+r*Math.cos(a),cy-r*Math.sin(a)];}
+  function arcPath(cx,cy,r,a0,a1,n){var s='';for(var i=0;i<=n;i++){var a=a0+(a1-a0)*i/n,p=pt(cx,cy,r,a);s+=(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1);}return s;}
+  function SVG(tag,attrs){var e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(var k in attrs)e.setAttribute(k,attrs[k]);return e;}
+
+  /* ---------- analyst gauge ---------- */
+  var RATING=4.1, DIST=[['强卖',1,'var(--down)'],['卖',2,'var(--down)'],['持有',12,'var(--hold)'],['买',8,'var(--up)'],['强买',24,'var(--up)']];
+  function buildGauge(){
+    var g=document.getElementById('gauge'),cx=150,cy=150,R=120,sw=15;
+    var segs=[[180,144,'#be6a52'],[144,108,'#cf9a6a'],[108,72,'#bcae6e'],[72,36,'#94a76f'],[36,0,'#5f8c63']];
+    segs.forEach(function(s){g.appendChild(SVG('path',{d:arcPath(cx,cy,R,s[0],s[1],24),fill:'none',stroke:s[2],'stroke-width':sw,'stroke-linecap':'butt',opacity:.85}));});
+    // center readout — inside the SVG so it scales with the dial and never collides with the needle
+    var rankT=SVG('text',{x:cx,y:114,'text-anchor':'middle','font-size':13,'font-weight':600,'letter-spacing':1,fill:'#5f8c63'});
+    rankT.textContent='强力买入';g.appendChild(rankT);
+    var scoreT=SVG('text',{x:cx,y:151,'text-anchor':'middle','font-weight':600});
+    var big=SVG('tspan',{'font-size':40,fill:'#1c1c1c'});big.textContent='0.0';
+    var sml=SVG('tspan',{'font-size':16,fill:'#5f5f5d','font-weight':400});sml.textContent=' / 5';
+    scoreT.appendChild(big);scoreT.appendChild(sml);g.appendChild(scoreT);
+    // rim needle — short pointer hugging the arc, leaving the center clear
+    var needle=SVG('line',{x1:cx,y1:cy,x2:cx,y2:cy,stroke:'#1c1c1c','stroke-width':4,'stroke-linecap':'round'});
+    g.appendChild(needle);
+    var tip=SVG('circle',{cx:cx,cy:cy,r:4,fill:'#1c1c1c'});g.appendChild(tip);
+    // dist labels
+    var d=document.getElementById('gaugeDist');
+    d.innerHTML=DIST.slice().reverse().map(function(x){return '<span>'+x[0]+' '+x[1]+'</span>';}).join(' · ');
+    function ang(r){return 180-(r-1)/4*180;}
+    var start=performance.now(),dur=1100;
+    function frame(t){var p=Math.min(1,(t-start)/dur),e=1-Math.pow(1-p,3),r=1+(RATING-1)*e;
+      var a=ang(r),inn=pt(cx,cy,R-46,a),out=pt(cx,cy,R-6,a);
+      needle.setAttribute('x1',inn[0]);needle.setAttribute('y1',inn[1]);
+      needle.setAttribute('x2',out[0]);needle.setAttribute('y2',out[1]);
+      tip.setAttribute('cx',out[0]);tip.setAttribute('cy',out[1]);
+      big.textContent=r.toFixed(1);
+      if(p<1)requestAnimationFrame(frame);}
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- fundamental radar ---------- */
+  var AXES=[['成长',9],['盈利',8],['估值',6],['质量',9],['动量',9],['财务',8]];
+  function buildRadar(){
+    var s=document.getElementById('radar'),cx=140,cy=120,R=86,N=AXES.length;
+    function axPt(i,frac){return pt(cx,cy,R*frac,90-i*(360/N));}
+    // grid rings
+    [0.25,0.5,0.75,1].forEach(function(f){
+      var d='';for(var i=0;i<N;i++){var p=axPt(i,f);d+=(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1);}d+='Z';
+      s.appendChild(SVG('path',{d:d,fill:'none',stroke:'#e3e0d8','stroke-width':1}));});
+    // axes + labels
+    for(var i=0;i<N;i++){var o=axPt(i,1);s.appendChild(SVG('line',{x1:cx,y1:cy,x2:o[0],y2:o[1],stroke:'#e3e0d8','stroke-width':1}));
+      var lp=pt(cx,cy,R+18,90-i*(360/N));var tx=SVG('text',{x:lp[0],y:lp[1]+4,'text-anchor':'middle','font-size':12,fill:'#5f5f5d'});tx.textContent=AXES[i][0];s.appendChild(tx);}
+    // data polygon (animated)
+    var poly=SVG('polygon',{points:'',fill:'rgba(59,91,140,.16)',stroke:'#3b5b8c','stroke-width':2,'stroke-linejoin':'round'});s.appendChild(poly);
+    var dots=AXES.map(function(){var c=SVG('circle',{r:3,fill:'#3b5b8c'});s.appendChild(c);return c;});
+    var avg=AXES.reduce(function(a,x){return a+x[1];},0)/N;
+    var scoreEl=document.getElementById('radarScore');
+    var start=performance.now(),dur=1000;
+    function frame(t){var p=Math.min(1,(t-start)/dur),e=1-Math.pow(1-p,3);
+      var pts=AXES.map(function(ax,i){return axPt(i,(ax[1]/10)*e);});
+      poly.setAttribute('points',pts.map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' '));
+      pts.forEach(function(q,i){dots[i].setAttribute('cx',q[0]);dots[i].setAttribute('cy',q[1]);});
+      scoreEl.textContent=(avg*e).toFixed(1);
+      if(p<1)requestAnimationFrame(frame);}
+    requestAnimationFrame(frame);
+  }
+
+  // animate when scrolled into view
+  function whenVisible(id,fn){var el=document.getElementById(id),done=false;
+    var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting&&!done){done=true;fn();io.disconnect();}});},{threshold:.4});
+    io.observe(el);}
+  whenVisible('gauge',buildGauge);
+  whenVisible('radar',buildRadar);
+})();
+</script>
+</body>
+</html>

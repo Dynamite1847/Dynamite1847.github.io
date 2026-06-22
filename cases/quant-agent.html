@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="案例 · 自研多 Agent 自然语言量化系统。让普通人用一句话构建、回测、优化专业级量化策略。" />
+<title>多 Agent 量化系统 · 案例 · 董昱</title>
+<style>
+  :root{
+    --cream:#f7f4ed;--surface:#fcfbf8;--ink:#1c1c1c;--ink82:rgba(28,28,28,.82);
+    --muted:#5f5f5d;--line:#eceae4;--line2:rgba(28,28,28,.4);--tint:rgba(28,28,28,.04);--accent:#3b5b8c;
+    --log-bg:#1c1c1c;--log-fg:#fcfbf8;--log-dim:rgba(252,251,248,.55);--log-faint:rgba(252,251,248,.34);
+    --ok:#8bbf92;--warn:#d8b46a;--ag:#9db8e0;
+  }
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  html,body{overflow-x:hidden;}
+  body{font-family:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;
+    background:var(--cream);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.6;}
+  ::selection{background:rgba(28,28,28,.12);}
+  a{color:var(--ink);}
+  .wrap{max-width:920px;margin:0 auto;padding:0 28px;}
+  .topbar{position:sticky;top:0;z-index:30;background:rgba(247,244,237,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);}
+  .topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:58px;}
+  .back{font-size:14px;color:var(--muted);text-decoration:none;} .back:hover{color:var(--ink);}
+  .topbar .who{font-size:14px;font-weight:600;}
+
+  .hero{padding:72px 0 44px;}
+  .eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:18px;}
+  .badge{display:inline-block;font-size:12.5px;color:var(--ink);background:var(--surface);border:1px solid var(--line2);border-radius:999px;padding:4px 13px;margin-left:10px;vertical-align:middle;}
+  h1{font-size:46px;font-weight:600;letter-spacing:-1.3px;line-height:1.08;margin-bottom:20px;}
+  .lead{font-size:19px;line-height:1.5;color:var(--ink82);max-width:720px;}
+  .meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px;}
+  .chip{font-size:12.5px;color:var(--ink82);background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:4px 11px;}
+
+  section{padding:36px 0;border-top:1px solid var(--line);}
+  .kick{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:14px;}
+  h2{font-size:30px;font-weight:600;letter-spacing:-.7px;line-height:1.15;margin-bottom:18px;}
+  p.body{font-size:16px;color:var(--ink82);max-width:740px;margin-bottom:14px;}
+  p.body b{color:var(--ink);}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px;}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px 26px;}
+  .card .n{font-family:ui-monospace,monospace;font-size:12px;color:var(--muted);}
+  .card h3{font-size:18px;font-weight:600;margin-top:8px;margin-bottom:6px;}
+  .card p{font-size:14.5px;color:var(--ink82);line-height:1.65;}
+  .decisions{display:flex;flex-direction:column;gap:14px;margin-top:8px;}
+  .decision{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:0 12px 12px 0;padding:18px 22px;}
+  .decision h3{font-size:17px;font-weight:600;margin-bottom:5px;}
+  .decision p{font-size:14.5px;color:var(--ink82);}
+
+  /* architecture diagram */
+  .arch{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:30px;margin-top:10px;}
+  .arch .node{border:1px solid var(--line2);border-radius:10px;padding:13px 18px;text-align:center;background:var(--cream);}
+  .arch .node .t{font-size:15px;font-weight:600;}
+  .arch .node .s{font-size:12px;color:var(--muted);margin-top:2px;}
+  .arch .coord{background:var(--ink);border-color:var(--ink);}
+  .arch .coord .t{color:var(--surface);} .arch .coord .s{color:rgba(252,251,248,.6);}
+  .arch .arrow{text-align:center;color:var(--muted);font-size:13px;padding:9px 0;}
+  .arch .arrow span{font-size:11px;letter-spacing:.5px;}
+  .arch .band{border:1px dashed var(--line2);border-radius:12px;padding:18px;}
+  .arch .band-label{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:12px;text-align:center;}
+  .arch .workers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .arch .w{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:11px;text-align:center;font-size:13.5px;}
+  .arch .w small{display:block;font-family:ui-monospace,monospace;font-size:10.5px;color:var(--muted);margin-top:3px;}
+  .arch .loopnote{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:12px;color:var(--muted);}
+  .arch .loopnote b{color:var(--ink);font-weight:600;}
+
+  /* log viewer */
+  .logwrap{margin-top:10px;border-radius:14px;overflow:hidden;border:1px solid var(--line);}
+  .logbar{display:flex;align-items:center;gap:8px;background:#16171b;padding:11px 16px;}
+  .logbar .d{width:11px;height:11px;border-radius:50%;}
+  .logbar .d.r{background:#ff5f57;} .logbar .d.y{background:#febc2e;} .logbar .d.g{background:#28c840;}
+  .logbar span{margin-left:8px;font-size:12px;color:var(--log-faint);font-family:ui-monospace,monospace;}
+  .log{background:var(--log-bg);padding:18px 20px;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12.5px;line-height:1.95;min-height:300px;}
+  .log .l{white-space:pre-wrap;opacity:0;transform:translateY(4px);animation:logIn .34s ease forwards;}
+  @keyframes logIn{to{opacity:1;transform:none;}}
+  .log .turn{color:var(--log-fg);font-weight:600;border-top:1px solid rgba(255,255,255,.08);padding-top:8px;margin-top:8px;}
+  .log .turn:first-child{border-top:none;margin-top:0;padding-top:0;}
+  .log .usr{color:var(--ag);}
+  .log .sys{color:var(--log-dim);}
+  .log .ag{color:var(--log-fg);}
+  .log .tag{color:var(--log-faint);}
+  .log .meta{color:var(--log-faint);}
+  .log .ok{color:var(--ok);}
+  .log .warn{color:var(--warn);}
+  .log .cur{display:inline-block;width:7px;height:14px;background:var(--log-fg);vertical-align:-2px;animation:bk 1s step-end infinite;}
+  @keyframes bk{50%{opacity:0;}}
+  .note-mini{font-size:12px;color:var(--muted);margin-top:12px;}
+
+  .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px;}
+  .flow .s{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:13.5px;}
+  .flow .s .n{font-family:ui-monospace,monospace;font-size:11px;color:var(--muted);}
+  .flow .s b{display:block;margin-top:5px;}
+
+  .result{background:var(--ink);color:var(--surface);border-radius:16px;padding:30px 32px;margin-top:10px;}
+  .result h3{color:var(--surface);font-size:18px;}
+  .result ul{list-style:none;margin-top:12px;display:flex;flex-direction:column;gap:9px;}
+  .result li{font-size:15px;color:rgba(252,251,248,.88);padding-left:20px;position:relative;line-height:1.5;}
+  .result li::before{content:"✓";position:absolute;left:0;color:rgba(252,251,248,.6);}
+
+  footer{padding:40px 0 64px;color:var(--muted);font-size:14px;}
+  footer a{text-decoration:none;}
+  @media(max-width:760px){
+    h1{font-size:32px;letter-spacing:-.6px;} h2{font-size:24px;}
+    .two,.flow{grid-template-columns:1fr;} .arch .workers{grid-template-columns:1fr 1fr;}
+    .log{font-size:11px;}
+  }
+</style>
+</head>
+<body>
+  <div class="topbar"><div class="wrap">
+    <a class="back" href="../index.html">← 返回作品集</a>
+    <span class="who">董昱 · AI 产品经理</span>
+  </div></div>
+
+  <div class="wrap">
+    <header class="hero">
+      <div class="eyebrow">Case 02 · AI + 量化</div>
+      <h1>让普通人用一句话,造一个专业量化策略<span class="badge">✓ 已跑通 · 上架 FinClaw</span></h1>
+      <p class="lead">我独立设计、并用 Vibe Coding 实现的多 Agent 自然语言量化系统:用户说“我想稳健收息”,系统就能构建、回测、解读、优化出一套可验证的策略。难点不在让模型更聪明,而在<b>让生成式体验和确定性验证跑在同一条链路上</b>。</p>
+      <div class="meta-row">
+        <span class="chip">多 Agent 框架</span><span class="chip">Coordinator 编排</span>
+        <span class="chip">ReAct + Gate + Observer</span><span class="chip">子 Agent 并行</span>
+        <span class="chip">量化引擎回测</span><span class="chip">遗传算法寻优</span><span class="chip">数百预置因子</span>
+      </div>
+    </header>
+
+    <section>
+      <div class="kick">背景 & 挑战</div>
+      <h2>量化的门槛,不该让普通人扛</h2>
+      <p class="body">普通用户有投资理念,却不会选因子、配风控,也看不懂回测结果;而传统量化平台要么需要编程,要么从零搭建一个有效策略要花 40 分钟。但反过来,<b>纯靠大模型直接生成策略又无法验证</b>——收益、回撤、风险都得是算出来的,不能是模型编的。</p>
+      <p class="body">所以这个系统的核心命题是:让 LLM 负责它擅长的<b>理解、引导、解释</b>,让量化引擎和算法负责<b>计算、回测、寻优</b>,两者在一条可追溯的链路里协作。</p>
+    </section>
+
+    <section>
+      <div class="kick">我的角色</div>
+      <h2>从 PRD 到能跑的系统,一个人贯穿</h2>
+      <p class="body">我独立完成了产品定义(意图体系、六大能力、Roadmap)、多 Agent 框架设计,并通过 Vibe Coding 把它实现成一个真实运行的系统——下面的架构和运行日志都来自实跑,不是设想。</p>
+    </section>
+
+    <section>
+      <div class="kick">我做了什么</div>
+      <h2>四件事,把一句话变成可验证的策略</h2>
+      <div class="two">
+        <div class="card"><span class="n">01</span><h3>拆全策略意图体系</h3>
+          <p>构建(小白模糊目标 / 资深指定指标)、修改(显性改参数 / 隐性“稳一点”)、回测(参数不全自动补全)、复盘归因、策略对比——覆盖从概念到归因的完整生命周期。</p></div>
+        <div class="card"><span class="n">02</span><h3>自研多 Agent 框架</h3>
+          <p>Coordinator 做意图分类与任务编排,dispatch 给 strategy_builder / validator / backtest_executor / result_interpreter 等 worker;子任务并行分发参考 Claude Code 的 fork 机制。</p></div>
+        <div class="card"><span class="n">03</span><h3>ReAct + 结构化校验</h3>
+          <p>每步执行走 ReAct 循环,结构化 Gate 判断继续还是交给 Observer 复核;支持 INTENT_SWITCH 中途换目标、STATE_COMMIT 状态提交,保证复杂任务可控、可观察。</p></div>
+        <div class="card"><span class="n">04</span><h3>混合决策与自定义因子</h3>
+          <p>预置数百因子;库里没有的因子,AI 自主写代码实现、回测验证后纳入。策略优化则由<b>大模型定义探索方向、遗传算法在真实回测上寻优</b>——因为优化逻辑不等于优化结果。</p></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="kick">核心组件 · 系统架构</div>
+      <h2>不是一个大模型,是一个会分工的 Agent 团队</h2>
+      <div class="arch">
+        <div class="node" style="max-width:420px;margin:0 auto;"><div class="t">用户 · 自然语言</div><div class="s">“我想做一个中证500的质量成长策略，别太激进”</div></div>
+        <div class="arrow">↓</div>
+        <div class="node coord" style="max-width:420px;margin:0 auto;"><div class="t">Coordinator</div><div class="s">意图分类 · 任务编排 · 结果合成</div></div>
+        <div class="arrow">↓ <span>dispatch</span></div>
+        <div class="band">
+          <div class="band-label">ReAct 执行循环</div>
+          <div class="workers">
+            <div class="w">策略构建<small>strategy_builder</small></div>
+            <div class="w">策略校验<small>strategy_validator</small></div>
+            <div class="w">回测执行<small>backtest_executor</small></div>
+            <div class="w">结果解读<small>result_interpreter</small></div>
+            <div class="w">复盘归因<small>attribution</small></div>
+            <div class="w">策略对比<small>comparison</small></div>
+          </div>
+          <div class="loopnote"><span><b>结构化 Gate</b> 判断继续 / 复核</span><span><b>Observer</b> 关键步 Judge</span><span><b>STATE_COMMIT</b> 状态提交</span></div>
+        </div>
+        <div class="arrow">↓ <span>synthesize</span></div>
+        <div class="node" style="max-width:420px;margin:0 auto;"><div class="t">面向用户的回复</div><div class="s">策略 + 回测指标 + AI 解读 + 优化建议</div></div>
+      </div>
+      <p class="body" style="margin-top:18px;"><b>混合决策:</b>LLM 负责理解意图、交互引导、结果解释;量化引擎负责回测与指标计算;遗传算法在风控约束下做参数寻优。能算的,绝不让模型拍脑袋。</p>
+    </section>
+
+    <section>
+      <div class="kick">核心组件 · 真实运行轨迹</div>
+      <h2>这是它真跑一轮的样子</h2>
+      <p class="body">下面是系统实跑日志的脱敏回放——用户从“建策略”到“跑回测”,Coordinator 如何分类意图、分发 Agent、在中途切换目标、并在关键步触发 Observer 复核。延迟与 token 为真实数据。</p>
+      <div class="logwrap">
+        <div class="logbar"><span class="d r"></span><span class="d y"></span><span class="d g"></span><span>coordinator · session replay</span></div>
+        <div class="log" id="log"></div>
+      </div>
+      <p class="note-mini">注:脱敏回放,隐去策略具体参数与用户信息;事件流、Agent 名、延迟/token 为真实运行数据。</p>
+    </section>
+
+    <section>
+      <div class="kick">产品化 · 量化 Skill</div>
+      <h2>核心能力抽象成轻量 Skill,上架 FinClaw</h2>
+      <p class="body">我把这套系统的核心能力沉淀成一个轻量化的量化 Skill,作为引流产品上架腾讯 FinClaw 应用市场。Skill 跑通了完整闭环:</p>
+      <div class="flow">
+        <div class="s"><span class="n">01</span><b>策略推荐</b>按风格/价值/市值偏好给方案</div>
+        <div class="s"><span class="n">02</span><b>策略解读</b>说清逻辑、适用环境与风险</div>
+        <div class="s"><span class="n">03</span><b>自定义因子</b>库里没有就现写现测</div>
+        <div class="s"><span class="n">04</span><b>优化 / 对比</b>多版本回测,讲清取舍</div>
+      </div>
+    </section>
+
+    <section>
+      <div class="kick">关键判断</div>
+      <h2>这些取舍,比“做了什么”更能说明问题</h2>
+      <div class="decisions">
+        <div class="decision"><h3>LLM 负责交互,不负责拍脑袋</h3><p>模型适合理解意图、解释和引导;收益、回撤这些能算的,必须交给回测引擎,否则产品没有可验证性。</p></div>
+        <div class="decision"><h3>优化策略“逻辑”,不等于优化策略“结果”</h3><p>让大模型去改进策略,它能把逻辑讲得更顺,但回测结果未必更好。所以优化不全交给模型——<b>大模型定义探索方向,遗传算法在真实回测上寻优</b>:一个管“往哪找”,一个管“在结果里找到更好的解”。</p></div>
+        <div class="decision"><h3>复杂任务必须有可观察的中间态</h3><p>策略构建、回测、解读每一步都可追踪,结构化 Gate + Observer 复核——否则用户没法信任一个黑盒。</p></div>
+        <div class="decision"><h3>用户会中途改主意,系统要接得住</h3><p>INTENT_SWITCH 让用户从“建策略”直接转“跑回测”而不丢上下文;参数不全就自动补默认值,流程不中断。</p></div>
+        <div class="decision"><h3>多 Agent 的价值是分工与校验,不是炫技</h3><p>并行分发是为了让构建、计算、解释、风险识别相互制衡,而不是为了堆 Agent 数量。</p></div>
+      </div>
+    </section>
+
+    <section style="border-bottom:none;">
+      <div class="kick">结果 & 验证</div>
+      <div class="result">
+        <h3>跑通了什么</h3>
+        <ul>
+          <li>完整系统跑通:自然语言策略构建 → 回测验证 → 解读 → 持续优化的闭环</li>
+          <li>沉淀了上下文管理、多 Agent 协作、工具调用、结果校验与量化解释能力</li>
+          <li>核心能力抽象为轻量化量化 Skill,作为引流项目上架腾讯 FinClaw 应用市场</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>
+      <a href="../index.html">← 返回作品集</a> · 董昱 · <a href="mailto:dynamite1864@163.com">dynamite1864@163.com</a>
+    </footer>
+  </div>
+
+<script>
+(function(){
+  // real, desensitized trace from coord_3 (单策略：构建→回测→换目标→复核)
+  var LINES=[
+    {c:'turn',h:'TURN 1',u:'我想做一个中证500里的质量成长策略，别太激进。'},
+    {c:'sys', t:'coord', s:'· intent_classifier', m:'20.5s · 3704 tok'},
+    {c:'sys', t:'dispatch', s:'→ strategy_builder:create_strategy → strategy_validator:validate'},
+    {c:'ag',  t:'react', s:'strategy_builder · create_strategy', m:'80.9s · 15912 tok'},
+    {c:'ok',  t:'gate', s:'Gate: continue ✓   commit ✓'},
+    {c:'ok',  t:'step', s:'strategy_validator:validate → continue ✓'},
+    {c:'sys', t:'coord', s:'· synthesize', m:'29.6s · 2847 tok', ok:'本轮完毕'},
+    {c:'turn',h:'TURN 2',u:'跑一下回测'},
+    {c:'sys', t:'coord', s:'· intent_classifier', m:'12.0s · 3869 tok'},
+    {c:'warn',t:'switch', s:'INTENT_SWITCH: create_strategy → backtest'},
+    {c:'sys', t:'dispatch', s:'→ backtest_executor:run_backtest → result_interpreter:interpret'},
+    {c:'ok',  t:'step', s:'backtest_executor:run_backtest → continue ✓'},
+    {c:'ag',  t:'react', s:'result_interpreter · interpret_backtest', m:'41.2s · 3476 tok'},
+    {c:'warn',t:'gate', s:'Gate: requires Judge → Observer'},
+    {c:'ag',  t:'observer', s:'Observer · observe_decide', m:'13.1s · 2159 tok'},
+    {c:'ok',  t:'coord', s:'· synthesize ✓ 本轮完毕'}
+  ];
+  var box=document.getElementById('log');
+  function render(o){
+    var d=document.createElement('div');
+    if(o.c==='turn'){
+      d.className='l turn';
+      d.innerHTML='<span class="usr">▸ '+o.h+'</span>  <span class="usr">“'+o.u+'”</span>';
+    } else {
+      d.className='l';
+      var tag='<span class="tag">'+pad(o.t)+'</span> ';
+      var body='<span class="'+(o.c==='ok'?'ok':o.c==='warn'?'warn':o.c==='ag'?'ag':'sys')+'">'+o.s+'</span>';
+      var meta=o.m?'  <span class="meta">'+o.m+'</span>':'';
+      var ok=o.ok?'  <span class="ok">✓ '+o.ok+'</span>':'';
+      d.innerHTML='  '+tag+body+meta+ok;
+    }
+    box.appendChild(d);
+  }
+  function pad(s){s=(s||'').toUpperCase();while(s.length<9)s+=' ';return s.slice(0,9);}
+
+  function play(){
+    var i=0;
+    (function step(){
+      if(i>=LINES.length){var c=document.createElement('div');c.className='l';c.innerHTML='  <span class="cur"></span>';box.appendChild(c);return;}
+      render(LINES[i]);
+      var delay=LINES[i].c==='turn'?620:(LINES[i].m?520:300);
+      i++; setTimeout(step,delay);
+    })();
+  }
+  var done=false;
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&!done){done=true;play();io.disconnect();}});},{threshold:.25});
+  io.observe(box);
+})();
+</script>
+</body>
+</html>

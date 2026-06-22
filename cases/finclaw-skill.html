@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="案例 · 腾讯 FinClaw 金融 Skill。把分散的投研经验封装成可调用、可分发、可商业化的标准化 Skill。" />
+<title>FinClaw 金融 Skill · 案例 · 董昱</title>
+<style>
+  :root{
+    --cream:#f7f4ed;--surface:#fcfbf8;--ink:#1c1c1c;--ink82:rgba(28,28,28,.82);
+    --muted:#5f5f5d;--line:#eceae4;--line2:rgba(28,28,28,.4);--tint:rgba(28,28,28,.04);--accent:#3b5b8c;
+  }
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  html,body{overflow-x:hidden;}
+  body{font-family:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;
+    background:var(--cream);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.6;}
+  ::selection{background:rgba(28,28,28,.12);}
+  a{color:var(--ink);}
+  .wrap{max-width:920px;margin:0 auto;padding:0 28px;}
+  .topbar{position:sticky;top:0;z-index:30;background:rgba(247,244,237,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);}
+  .topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:58px;}
+  .back{font-size:14px;color:var(--muted);text-decoration:none;} .back:hover{color:var(--ink);}
+  .topbar .who{font-size:14px;font-weight:600;}
+
+  .hero{padding:72px 0 44px;}
+  .eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:18px;}
+  .badge{display:inline-block;font-size:12.5px;color:var(--ink);background:var(--surface);border:1px solid var(--line2);border-radius:999px;padding:4px 13px;margin-left:10px;vertical-align:middle;}
+  h1{font-size:46px;font-weight:600;letter-spacing:-1.3px;line-height:1.08;margin-bottom:20px;}
+  .lead{font-size:19px;line-height:1.5;color:var(--ink82);max-width:720px;}
+  .lead b{color:var(--ink);}
+  .meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px;}
+  .chip{font-size:12.5px;color:var(--ink82);background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:4px 11px;}
+
+  section{padding:36px 0;border-top:1px solid var(--line);}
+  .kick{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:14px;}
+  h2{font-size:30px;font-weight:600;letter-spacing:-.7px;line-height:1.15;margin-bottom:18px;}
+  p.body{font-size:16px;color:var(--ink82);max-width:740px;margin-bottom:14px;}
+  p.body b{color:var(--ink);}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px;}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px 26px;}
+  .card .n{font-family:ui-monospace,monospace;font-size:12px;color:var(--muted);}
+  .card h3{font-size:18px;font-weight:600;margin-top:8px;margin-bottom:6px;}
+  .card p{font-size:14.5px;color:var(--ink82);line-height:1.65;}
+  .decisions{display:flex;flex-direction:column;gap:14px;margin-top:8px;}
+  .decision{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:0 12px 12px 0;padding:18px 22px;}
+  .decision h3{font-size:17px;font-weight:600;margin-bottom:5px;}
+  .decision p{font-size:14.5px;color:var(--ink82);}
+
+  /* skill catalog */
+  .cat{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;margin-top:10px;}
+  .cat-groups{display:flex;flex-direction:column;gap:18px;}
+  .cat-group .gl{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:9px;}
+  .cat-grid{display:flex;flex-wrap:wrap;gap:8px;}
+  .skill{font-size:13.5px;color:var(--ink82);background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:8px 13px;cursor:pointer;transition:all .15s;}
+  .skill:hover{border-color:var(--line2);}
+  .skill.active{background:var(--ink);color:var(--surface);border-color:var(--ink);}
+  .spec{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px;align-self:start;position:sticky;top:74px;}
+  .spec .st{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);}
+  .spec h3{font-size:21px;font-weight:600;letter-spacing:-.3px;margin:6px 0 4px;}
+  .spec .core{font-size:13.5px;color:var(--muted);line-height:1.55;margin-bottom:16px;}
+  .spec .row{border-top:1px solid var(--line);padding:12px 0;}
+  .spec .row:last-child{border-bottom:none;}
+  .spec .rl{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:4px;}
+  .spec .rv{font-size:14.5px;color:var(--ink82);line-height:1.55;}
+  .spec .rv.q{color:var(--ink);font-weight:500;}
+  .gen-skills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+  .gen{font-size:13px;color:var(--ink82);background:var(--cream);border:1px solid var(--line);border-radius:7px;padding:5px 11px;}
+
+  .plat{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px;}
+  .plat .p{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;}
+  .plat .p b{display:block;font-size:15px;font-weight:600;margin-bottom:5px;}
+  .plat .p span{font-size:13px;color:var(--muted);line-height:1.5;}
+
+  .result{background:var(--ink);color:var(--surface);border-radius:16px;padding:30px 32px;margin-top:10px;}
+  .result h3{color:var(--surface);font-size:18px;}
+  .result ul{list-style:none;margin-top:12px;display:flex;flex-direction:column;gap:9px;}
+  .result li{font-size:15px;color:rgba(252,251,248,.88);padding-left:20px;position:relative;line-height:1.5;}
+  .result li::before{content:"✓";position:absolute;left:0;color:rgba(252,251,248,.6);}
+
+  footer{padding:40px 0 64px;color:var(--muted);font-size:14px;}
+  footer a{text-decoration:none;}
+  @media(max-width:760px){
+    h1{font-size:32px;letter-spacing:-.6px;} h2{font-size:24px;}
+    .two,.plat{grid-template-columns:1fr;} .plat{grid-template-columns:1fr 1fr;}
+    .cat{grid-template-columns:1fr;} .spec{position:static;}
+  }
+</style>
+</head>
+<body>
+  <div class="topbar"><div class="wrap">
+    <a class="back" href="../index.html">← 返回作品集</a>
+    <span class="who">董昱 · AI 产品经理</span>
+  </div></div>
+
+  <div class="wrap">
+    <header class="hero">
+      <div class="eyebrow">Case 03 · Skill 产品化</div>
+      <h1>把投研经验,封装成可调用的金融 Skill<span class="badge">✓ 入选腾讯发布会</span></h1>
+      <p class="lead">腾讯 FinClaw 金融行业首批 Skill 试点。我把牛股王沉淀的投顾与数据能力,标准化成 <b>11 个可调用、可分发、可商业化的金融 Skill</b>,并基于真实试点反向参与平台能力设计。重点不是“做了 11 个 Skill”,是把分散的投研能力<b>产品化成平台资产</b>。</p>
+      <div class="meta-row">
+        <span class="chip">投研能力产品化</span><span class="chip">Skill 规格设计</span>
+        <span class="chip">输入 / 输出规范</span><span class="chip">异常引导</span>
+        <span class="chip">Skill 加密 · Token 计费</span><span class="chip">应用市场分发</span>
+      </div>
+    </header>
+
+    <section>
+      <div class="kick">背景 & 挑战</div>
+      <h2>投研能力,卡在“调不动、发不出去”</h2>
+      <p class="body">金融投研能力分散在数据、人工分析经验和复杂流程里:用户很难直接调用,平台也难以规模化分发。如果只把它做成一次性问答,就沉淀不成<b>可计费、可保护、可复用</b>的能力资产。</p>
+      <p class="body">FinClaw 当时要验证的正是:金融投研能力在 Skill 生态里到底该<b>怎么封装、怎么被调用、怎么商业化</b>。我负责把牛股王的能力变成这个问题的答案。</p>
+    </section>
+
+    <section>
+      <div class="kick">我做了什么</div>
+      <h2>三件事,把能力变成资产</h2>
+      <div class="two">
+        <div class="card"><span class="n">01</span><h3>投研能力产品化</h3>
+          <p>结合投顾业务和普通投资者高频需求,规划并开发 11 个金融 Skill,覆盖市场情绪、主力资金、龙虎榜、机构动向、题材产业链等 A 股投研场景,把分散的数据和人工经验变成可直接调用的标准化能力。</p></div>
+        <div class="card"><span class="n">02</span><h3>Skill 规格设计</h3>
+          <p>为每个 Skill 定义适用场景、触发条件、入参结构、输出规范与异常引导,统一智能体的调用方式——让“一个能力”变成“一个有清晰契约的可调用单元”。</p></div>
+        <div class="card"><span class="n">03</span><h3>平台能力共建</h3>
+          <p>基于真实试点,反向向腾讯提出 Skill 加密、Token 计费、应用市场分发与移动端调用体验等平台需求,协助完善 FinClaw 在能力保护、商业化与生态分发上的产品设计。</p></div>
+        <div class="card"><span class="n">04</span><h3>边界判断</h3>
+          <p>不是所有能力都该做成 Skill。能定义清晰输入输出的稳定能力适合做 Skill;复杂连续、需要规划的任务,该交给 Agent 接管——这条边界决定了哪些进 Catalog。</p></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="kick">核心组件 · Skill Catalog</div>
+      <h2>11 个投研 Skill,点开看它的“规格”</h2>
+      <p class="body">每个 Skill 都不是一段话,而是一个有契约的可调用单元。点下面任意一个,看它的典型问法与输出结构。</p>
+      <div class="cat">
+        <div class="cat-groups" id="catGroups"></div>
+        <div class="spec" id="spec"></div>
+      </div>
+      <p class="body" style="margin-top:22px;font-size:14px;">此外还有 <b>4 个已上线通用 Skill</b>支撑基础数据:</p>
+      <div class="gen-skills">
+        <span class="gen">股票数据分析 · A股/港股/美股行情K线财报</span>
+        <span class="gen">腾讯财经 · 价格行情与对比</span>
+        <span class="gen">股票筛选 · 按 PE/股息等条件选股</span>
+        <span class="gen">金融数据智能检索 · 自然语言覆盖 15 大类</span>
+      </div>
+    </section>
+
+    <section>
+      <div class="kick">平台共建</div>
+      <h2>从“做 Skill”到“帮平台把 Skill 生态跑通”</h2>
+      <p class="body">在真实试点里,我发现 Skill 要规模化,光有能力不够——还得有保护、计费和分发。于是反向参与了这几块平台能力:</p>
+      <div class="plat">
+        <div class="p"><b>Skill 加密</b><span>保护投研能力不被直接复制</span></div>
+        <div class="p"><b>Token 计费</b><span>让能力调用可商业化结算</span></div>
+        <div class="p"><b>应用市场分发</b><span>Skill 可被发现、订阅、调用</span></div>
+        <div class="p"><b>移动端调用</b><span>在牛股王 App 内顺畅触达用户</span></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="kick">关键判断</div>
+      <h2>这些取舍,比“做了什么”更能说明问题</h2>
+      <div class="decisions">
+        <div class="decision"><h3>Skill 要有清晰的输入输出契约</h3><p>一个能力如果定义不了入参、触发条件和输出范式,它就很难被智能体稳定调用,也就难以分发。</p></div>
+        <div class="decision"><h3>平台化的前提是能力保护</h3><p>Skill 加密、Token 计费、应用市场分发不是边缘功能,而是投研能力能否成为“可卖资产”的前提。</p></div>
+        <div class="decision"><h3>异常引导决定调用体验</h3><p>当用户问题超出 Skill 范围时,产品要判断:是补参数、换 Skill,还是交给 Agent 接管。</p></div>
+        <div class="decision"><h3>Skill 封装稳定能力,Agent 承接复杂任务</h3><p>这条边界让 Catalog 保持干净——稳定的进 Skill,需要连续规划的留给 Agent。</p></div>
+      </div>
+    </section>
+
+    <section style="border-bottom:none;">
+      <div class="kick">结果 & 验证</div>
+      <div class="result">
+        <h3>外部信号</h3>
+        <ul>
+          <li>“正宗产业库”Skill 入选腾讯 6 月 5 日发布会案例展示</li>
+          <li>11 个金融 Skill 已完成开发,即将上线推送牛股王用户</li>
+          <li>基于试点共建的平台能力(加密 / 计费 / 分发),沉淀进 FinClaw 生态</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>
+      <a href="../index.html">← 返回作品集</a> · 董昱 · <a href="mailto:dynamite1864@163.com">dynamite1864@163.com</a>
+    </footer>
+  </div>
+
+<script>
+(function(){
+  var GROUPS=[
+    {label:'情绪 · 资金', skills:[
+      {id:'mood',name:'牛股王市场情绪',core:'A股市场情绪指标:板块热度、赚钱效应、情绪方向',q:'“今天市场情绪怎么样?”',out:'情绪指标 · 板块热度 · 赚钱效应 · 情绪方向'},
+      {id:'flow',name:'主力资金流向',core:'主力资金净流入/流出,结合上证走势做资金强弱验证',q:'“主力资金是在流入还是流出?”',out:'净流入/流出 · 上证走势 · 资金真实强弱'},
+      {id:'vol',name:'量能分析',core:'实时量能与今日量能预测',q:'“今天量能够不够?”',out:'实时量能 · 今日量能预测'},
+      {id:'limit',name:'涨停分析 + 打板先锋',core:'涨停/炸板/封板率、连板人气、晋级成功率、连板矩阵',q:'“今天打板情绪如何?”',out:'涨停家数 · 炸板/封板率 · 连板人气 · 晋级成功率 · 连板矩阵'},
+      {id:'lhb',name:'龙虎榜',core:'上榜股票、资金性质(机构/游资/外资)、买卖金额',q:'“今天龙虎榜谁在买?”',out:'上榜股票 · 资金性质 · 买卖金额'},
+      {id:'hot',name:'股票人气榜',core:'按点击量排序的股票、最新价、涨跌幅',q:'“现在大家都在看什么票?”',out:'人气排序 · 最新价 · 涨跌幅'}
+    ]},
+    {label:'选股 · 股池', skills:[
+      {id:'gx',name:'机游共振',core:'机构+游资共同看好的股池,分寻龙/潜伏/绩优,含所属行业',q:'“机构和游资都看好哪些票?”',out:'共振股池 · 寻龙/潜伏/绩优 · 所属行业'},
+      {id:'value',name:'价值优选',core:'基本面优质股池:高成长/高盈利/高分红/低估值/精选白马',q:'“有哪些基本面好的票?”',out:'高成长 · 高盈利 · 高分红 · 低估值 · 白马'},
+      {id:'inst',name:'机构动向',core:'机构研报+评级(多空信号、增持、关注度)+ 机构实地调研记录',q:'“机构最近在调研什么?”',out:'研报评级 · 多空信号 · 增持/调研次数 · 机构提问'}
+    ]},
+    {label:'题材 · 产业', skills:[
+      {id:'theme',name:'今日题材库',core:'今日热点题材、摘要、相关股票、涨跌幅、影响原因',q:'“今天在炒什么题材?”',out:'热点题材 · 摘要 · 相关股 · 影响原因'},
+      {id:'chain',name:'正宗产业库',core:'历史热点板块题材,上中下游完整产业链与相关股涨跌幅',q:'“这个题材的产业链有哪些票?”',out:'完整上中下游产业链 · 各环节相关股涨跌幅',star:true}
+    ]}
+  ];
+  var groupsEl=document.getElementById('catGroups'),specEl=document.getElementById('spec');
+  var byId={};
+  GROUPS.forEach(function(g){g.skills.forEach(function(s){byId[s.id]=s;});});
+
+  function render(){
+    GROUPS.forEach(function(g){
+      var gd=document.createElement('div');gd.className='cat-group';
+      var grid='<div class="cat-grid">'+g.skills.map(function(s){return '<button class="skill" data-id="'+s.id+'">'+(s.star?'★ ':'')+s.name+'</button>';}).join('')+'</div>';
+      gd.innerHTML='<div class="gl">'+g.label+'</div>'+grid;
+      groupsEl.appendChild(gd);
+    });
+    groupsEl.addEventListener('click',function(e){var b=e.target.closest('.skill');if(b)select(b.dataset.id);});
+  }
+  function select(id){
+    var s=byId[id];if(!s)return;
+    document.querySelectorAll('.skill').forEach(function(b){b.classList.toggle('active',b.dataset.id===id);});
+    specEl.innerHTML='<div class="st">Skill 规格</div><h3>'+s.name+'</h3><div class="core">'+s.core+'</div>'
+      +'<div class="row"><div class="rl">典型问法</div><div class="rv q">'+s.q+'</div></div>'
+      +'<div class="row"><div class="rl">输出要点</div><div class="rv">'+s.out+'</div></div>'
+      +'<div class="row"><div class="rl">调用契约</div><div class="rv">定义了触发场景 · 入参结构 · 输出规范 · 异常引导,智能体可稳定调用。</div></div>';
+  }
+  render();
+  select('chain'); // default: 正宗产业库(发布会案例)
+})();
+</script>
+</body>
+</html>
